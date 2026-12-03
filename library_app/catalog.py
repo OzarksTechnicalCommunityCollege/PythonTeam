@@ -57,7 +57,7 @@ class Catalog:
             if query_lower in b.author.lower()
         ]
 
-    def check_out_book(self, isbn: str, user) -> None:
+    def check_out_book(self, isbn: str, user=None) -> None:
         book = self.find_by_isbn(isbn)
 
         if book is None:
@@ -67,16 +67,17 @@ class Catalog:
 
         book.check_out()
 
-        due_date = datetime.now() + timedelta(days=14)
+        if user is not None:
+            due_date = datetime.now() + timedelta(days=14)
 
-        user.add_book(
-            isbn,
-            due_date
-        )
+            user.add_book(
+                isbn,
+                due_date
+            )
 
-        print(f"Due Date: {due_date.date()}")
+            print(f"Due Date: {due_date.date()}")
 
-    def return_book(self, isbn: str, user) -> None:
+    def return_book(self, isbn: str, user=None) -> None:
         book = self.find_by_isbn(isbn)
 
         if book is None:
@@ -84,29 +85,36 @@ class Catalog:
                 f"No book found with ISBN '{isbn}'."
             )
 
-        due_date = user.remove_book(isbn)
+        if user is not None:
+            due_date = user.remove_book(isbn)
 
-        if due_date:
-            fine = self.fine_policy.calculate_fine(
-                due_date,
-                datetime.now()
-            )
+            if due_date:
+                fine = self.fine_policy.calculate_fine(
+                    due_date,
+                    datetime.now()
+                )
 
-            if fine > 0:
-                user.add_fine(fine)
+                if fine > 0:
+                    user.add_fine(fine)
+
+                    print(
+                        f"Late fee applied: ${fine:.2f}"
+                    )
+
+            if len(user.checked_out) == 0:
+                user.clear_fines()
 
                 print(
-                    f"Late fee applied: ${fine:.2f}"
+                    "All books returned. Fines cleared."
                 )
 
         book.return_book()
 
-        if len(user.checked_out) == 0:
-            user.clear_fines()
-            print(
-                "All books returned. Fines cleared."
-            )
-
+    def total_available_copies(self) -> int:
+        return sum(
+            b.available_copies
+            for b in self._books
+        )
     def total_available_copies(self) -> int:
         return sum(
             b.available_copies
