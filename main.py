@@ -12,17 +12,10 @@ def main():
     reservations = []
 
     catalog = Catalog()
+    catalog.add_book(Book("The Pragmatic Programmer", "David Thomas", "9780135957059", 3))
+    catalog.add_book(Book("Clean Code", "Robert C. Martin", "9780132350884", 2))
+    catalog.add_book(Book("The DevOps Handbook", "Gene Kim", "9781942788003", 1))
 
-    catalog.add_book(
-        Book("The Pragmatic Programmer","David Thomas","9780135957059",3)
-    )
-
-    catalog.add_book(
-        Book("Clean Code","Robert C. Martin","9780132350884",2)
-    )
-
-    catalog.add_book(
-        Book("The DevOps Handbook","Gene Kim","9781942788003",1)
     )
 
     print("=== Library Management System ===")
@@ -106,6 +99,7 @@ def main():
                 current_user
             )
 
+            reservation_menu(catalog, reservations, current_user)
         elif choice == "3":
             reservation_menu(
                 catalog,
@@ -133,10 +127,7 @@ def main():
             break
 
         else:
-            print(
-                "Invalid selection."
-            )
-
+            print("Invalid input. Please select 1, 2, or 3.")
 
 if __name__ == "__main__":
     main()

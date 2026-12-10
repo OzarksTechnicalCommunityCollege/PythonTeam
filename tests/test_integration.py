@@ -1,5 +1,6 @@
 from library_app.catalog import Catalog
 from library_app.book import Book
+from library_app.user import User
 from datetime import timedelta
 
 def test_book_checked_out_through_catalog_records_due_date():
@@ -114,13 +115,14 @@ def test_reservation_menu_full_flow_with_real_catalog(monkeypatch, capsys):
 
     # Arrange: real Catalog + real Reservation objects driven through the menu
     catalog = Catalog()
+    user = User(name = "Randy")
     catalog.add_book(Book("Clean Code", "Martin", "111", 2))
     reservations = []
     # make (isbn, name) -> view -> cancel #1 -> view -> return
-    feed_inputs(monkeypatch, ["2", "111", "Alex", "1", "3", "1", "1", "4"])
+    feed_inputs(monkeypatch, ["2", "111", "Alex", "1", "3", "1", "1", "5"])
 
     # Act
-    reservation_menu(catalog, reservations)
+    reservation_menu(catalog, reservations, user)
     output = capsys.readouterr().out
 
     # Assert
