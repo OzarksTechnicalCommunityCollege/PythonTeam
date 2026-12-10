@@ -56,6 +56,37 @@ def view_reservations(reservations):
         print(f"{number}. ISBN# {reservation.isbn} | {reservation.customer_name} | "
             f"{reservation.status.value} | {reservation.created_at:%Y-%m-%d %H:%M}")
 
+def get_place_in_line(reservation, reservations):
+    """Returns the reservation's place in line (1 = first) for its book."""
+    place = 1
+    for other in reservations:
+        if other is reservation:
+            return place
+        if other.isbn == reservation.isbn and other.is_pending:
+            place += 1
+
+def check_queue_status(catalog, reservations, user):
+    """Shows the user's place in line and lets them claim a book that is ready."""
+    print()
+    my_reservations = [r for r in reservations if r.customer_name == user.name and r.is_pending]
+    if not my_reservations:
+        print("You have no reservations waiting in line.")
+        return
+
+    for reservation in my_reservations:
+        book = catalog.find_by_isbn(reservation.isbn)
+        place = get_place_in_line(reservation, reservations)
+        if place > book.available_copies:
+            print(f"'{book.title}': you are number {place} in line.")
+            continue
+        print(f"'{book.title}': your reservation is ready!")
+        answer = input("Add it to your account now? (y/n): ").strip().lower()
+        if answer == "y":
+            catalog.check_out_book(book.isbn)
+            user.add_book(book.isbn, book.due_date)
+            reservation.status = ReservationStatus.COMPLETE
+            print(f"'{book.title}' was added to your account. Due {book.due_date:%Y-%m-%d}.")
+
 def make_reservation(catalog, reservations):
 
     """Asks for an ISBN and a name, then creates a Reservation."""
@@ -66,11 +97,15 @@ def make_reservation(catalog, reservations):
         return
     name = input("Enter customer name: ").strip()
     try:
-        reservations.append(Reservation(isbn, name))
+        reservation = Reservation(isbn, name)
     except ValueError as error:
         print(error)
         return
+    reservations.append(reservation)
     print("Reservation created.")
+    place = get_place_in_line(reservation, reservations)
+    if place > 1:
+        print(f"You are number {place} in line for this book.")
 
 def cancel_reservation(reservations):
     """Asks which reservation to cancel (by its number in the list)."""
@@ -88,7 +123,7 @@ def cancel_reservation(reservations):
         return
     print("Reservation cancelled.")
 
-def reservation_menu(catalog, reservations):
+def reservation_menu(catalog, reservations, user):
 
     """Menu system for members to manage their reservations"""
     while True:
@@ -98,7 +133,8 @@ def reservation_menu(catalog, reservations):
         print("(1.) View Reservations")
         print("(2.) Make a Reservation")
         print("(3.) Cancel a Reservation")
-        print("(4.) Return to Main Menu")
+        print("(4.) Check Queue Status")
+        print("(5.) Return to Main Menu")
         print("-----------------------")
         choice = input("Select an option: ").strip()
 
@@ -109,6 +145,8 @@ def reservation_menu(catalog, reservations):
         elif choice == "3":
             cancel_reservation(reservations)
         elif choice == "4":
+            check_queue_status(catalog, reservations, user)
+        elif choice == "5":
             return
         else:
-            print("Invalid input. Please select 1-4.")
+            print("Invalid input. Please select 1-5.")
