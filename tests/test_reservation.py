@@ -2,6 +2,7 @@ from library_app.reservation import (
     Reservation, ReservationStatus, view_reservations,
     make_reservation, cancel_reservation, reservation_menu
 )
+from library_app.user import User
 import pytest
 
 def test_new_reservation_starts_with_pending_status():
@@ -249,15 +250,15 @@ def test_cancel_reservation_reports_error_when_already_cancelled(monkeypatch, ca
 
 
 
-def test_reservation_menu_returns_when_option_four_is_chosen(monkeypatch, capsys):
+def test_reservation_menu_returns_when_option_five_is_chosen(monkeypatch, capsys):
 
     # Arrange
-    feed_inputs(monkeypatch, ["4"])
-
+    feed_inputs(monkeypatch, ["5"],)
+    user = User(name='Randy')
 
 
     # Act
-    reservation_menu(FakeCatalog([]), [])
+    reservation_menu(FakeCatalog([]), [], user)
     output = capsys.readouterr().out
 
 
@@ -272,16 +273,16 @@ def test_reservation_menu_returns_when_option_four_is_chosen(monkeypatch, capsys
 def test_reservation_menu_reprompts_after_invalid_choice(monkeypatch, capsys):
 
     # Arrange
-    feed_inputs(monkeypatch, ["x", "4"])
-
+    feed_inputs(monkeypatch, ["x", "5"])
+    user = User(name='Randy')
 
 
     # Act
-    reservation_menu(FakeCatalog([]), [])
+    reservation_menu(FakeCatalog([]), [], user)
     output = capsys.readouterr().out
 
 
 
     # Assert
-    assert "Invalid input. Please select 1-4." in output
+    assert "Invalid input. Please select 1-5." in output
 
