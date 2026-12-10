@@ -54,3 +54,14 @@ team project requires — this starter is meant to be a foundation, not a final 
 ## Team Members- Micah Duff (Python)
 ## Nick Morgan (Python)
 ## Ayden Parsons (Python)
+
+# Overview and project setup
+## This project is a library tracking system that takes in user input for books they want to check out after creating a profile. The books are assigned to the user and then it applies due dates and keeps track of that book and user account and assigned late fees if the book is returned after the due date.
+
+## Run command: py main.py
+## Run test command: python -m pytest --tb=short
+## Ayden feature D: Fine/fee system. Assigns fines + fee to user accounts;
+## Micah feature B: Reservation system. Allows users to create and manage reservations on their accounts when book checkout is complete;
+## Nick feature C: Overdue Tracking and reports. Allows users to view the assets with overdue fees, which user has overdue books and generates reports on information relating to the two.
+
+## Each of the three features is for the most part complete, just need to add small features and tests to the respective assignments.
